@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gửi người từng thương ta</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      font-family: "Times New Roman", serif;
+      background: url('background.png') no-repeat center center/cover;
+      position: relative;
+      color: #fff;
+    }
+
+    .text-box {
+      width: 85%;
+      max-height: 80vh;
+      background: rgba(0,0,0,0.4);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: justify;
+      overflow-y: auto;
+      font-size: 1.1em;
+      line-height: 1.6em;
+      animation: fadeIn 3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .btn-container {
+      position: absolute;
+      bottom: 5%;
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      background: rgba(255, 200, 200, 0.2);
+      border: 1px solid #ffb3b3;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    button:hover {
+      background: rgba(255, 100, 100, 0.4);
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sakura"></canvas>
+
+  <div class="text-box" id="message"></div>
+
+  <div class="btn-container">
+    <button onclick="speak('vi')">🎙️ Giọng Việt</button>
+    <button onclick="speak('zh')">🎧 Trung cổ phong</button>
+  </div>
+
+  <audio id="bgm" autoplay loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const message = `Gửi người từng thương ta. 
+
+Hôm nay nhân tiết dành cho nữ tử, ta viết mấy dòng này, chẳng theo nghi thức, chỉ là muốn nói một lời thật lòng.
+
+Có người nói, muội từng giữ trong tim hình bóng ta. 
+
+Nghe vậy, ta im lặng hồi lâu. Không ngờ giữa bao kẻ vây quanh ta nịnh hót, lại có kẻ vì ta mà động tâm. 
+Cảm giác ấy... vừa bất ngờ, vừa khó diễn tả. Có chút day dứt, có chút ấm lòng.
+
+Ta vốn quen với ánh nhìn cung kính, với những lời nói có cân nhắc, nên chẳng mấy khi nghĩ đến điều chân thật như thế. Có lẽ, chính vì vậy mà ta đã lỡ không nhận ra tấm lòng kia sớm hơn. 
+
+Muội đừng bận tâm về điều đã qua. Tình cảm ấy, ta ghi nhận và trân trọng. 
+
+Mong muội từ nay được sống yên bình, giữ nụ cười trong sáng thuở đầu, đừng để lòng vướng bụi. 
+
+Nếu có một ngày khác, giữa nhân gian rộng lớn này, ta lại gặp muội, ắt sẽ chào bằng một nụ cười, như với người từng khiến ta thấy lòng mình dịu lại. 
+
+Nếu có phép màu, ta mong muội luôn mỉm cười như hôm nay. 
+
+Dù thời gian có trôi, ta vẫn nhớ dáng vẻ say mê ấy — cảm ơn muội đã khiến thế giới này đáng tin hơn. 
+— Hoàng Xích Ly`;
+
+    let i = 0;
+    const textBox = document.getElementById('message');
+    function showText() {
+      if (i < message.length) {
+        textBox.innerHTML += message.charAt(i);
+        i++;
+        setTimeout(showText, 50);
+      }
+    }
+    showText();
+
+    // Giọng đọc
+    function speak(lang) {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(message);
+      utter.rate = 1;
+      utter.pitch = 1;
+      utter.volume = 1;
+      utter.lang = lang === 'vi' ? 'vi-VN' : 'zh-CN';
+      synth.cancel();
+      synth.speak(utter);
+    }
+
+    // Hiệu ứng hoa anh đào
+    const canvas = document.getElementById("sakura");
+    const ctx = canvas.getContext("2d");
+    let petals = [];
+    const num = 35;
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < num; i++) {
+      petals.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 6 + 2,
+        d: Math.random() * 1
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,182,193,0.8)";
+      ctx.beginPath();
+      for (let i = 0; i < num; i++) {
+        const p = petals[i];
+        ctx.moveTo(p.x, p.y);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, true);
+      }
+      ctx.fill();
+      update();
+    }
+
+    let angle = 0;
+    function update() {
+      angle += 0.01;
+      for (let i = 0; i < num; i++) {
+        const p = petals[i];
+        p.y += Math.cos(angle + p.d) + 1 + p.r / 2;
+        p.x += Math.sin(angle) * 2;
+
+        if (p.x > canvas.width + 5 || p.x < -5 || p.y > canvas.height) {
+          if (i % 3 > 0) {
+            petals[i] = { x: Math.random() * canvas.width, y: -10, r: p.r, d: p.d };
+          } else {
+            if (Math.sin(angle) > 0) {
+              petals[i] = { x: -5, y: Math.random() * canvas.height, r: p.r, d: p.d };
+            } else {
+              petals[i] = { x: canvas.width + 5, y: Math.random() * canvas.height, r: p.r, d: p.d };
+            }
+          }
+        }
+      }
+    }
+
+    setInterval(draw, 33);
+  </script>
+</body>
+</html>
